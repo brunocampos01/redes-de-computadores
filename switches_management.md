@@ -1,18 +1,22 @@
-# Basic Comands
+# Switch Management
+
+Comandos de Cisco IOS, exceto onde indicado **(Huawei VRP)**. Valores entre `< >` são placeholders: troque pelos dados da sua rede.
+
+# Basic Commands
 ### Check Configuration
 ```
-show running-configuration
+show running-config
 ```
 
 ### Configuration Mode
-- Qualquer alteração no switch deve estar no mode `config`
+- Qualquer alteração no switch deve estar no modo `config`
 ```
-config terminal
+configure terminal
 ```
 <img src="images/config.png">
 
 
-### Start Swicth
+### Start Switch
 ```
 Would you like to enter the initial configuration dialog? [yes/no]:n
 
@@ -31,7 +35,7 @@ show ip interface brief
 
 ### Show Status
 ```
-show interface status
+show interfaces status
 ```
 
 <img src="images/show-interface-s.png">
@@ -45,13 +49,13 @@ interface fastethernet 0/1
 ou um range de portas
 
 ```
-interface range fastethernet0/1 -24
+interface range fastethernet 0/1 - 24
 ```
 
 
 ### Save Changes
 ```
-copy running-configuration start
+copy running-config startup-config
 ```
 
 ou
@@ -66,44 +70,41 @@ wr
 enable
 config terminal
 
-vlan 000
-name brunocampos_vlan
-int vlan 000
-ip address 00.000.000.199 255.255.255.0
+vlan <VLAN_ID>
+name <VLAN_NAME>
+exit
+int vlan <VLAN_ID>
+ip address <IP> 255.255.255.0
 no shut
 exit
-ip default-gateway 00.00.00.1
-int vlan 000
-no shut
-exit
+ip default-gateway <GATEWAY_IP>
 exit
 ```
 
 ###  Ping the Gateway to Test
 ```
-ping 10.0_.__.__
+ping <GATEWAY_IP>
 ```
 
 
-## Update Swicth
+## Update Switch
 
-- Colocar o servidor tftp no ar para fazer o donwload do arquivo
+- Colocar o servidor TFTP no ar para fazer o download do arquivo
 
 ```
 enable
 config terminal
 
-archive download-sw /overwrite /reload tftp://00.00.00.05/c2960-lanbasek9-tar.150-2.SE8.tar
+archive download-sw /overwrite /reload tftp://<TFTP_SERVER_IP>/c2960-lanbasek9-tar.150-2.SE8.tar
 
 wr
 reload
 ```
 
 
-## Authentication 
+## Authentication (Huawei VRP)
 ```
-enable
-config terminal
+system-view
 
 aaa
 authentication-scheme default
@@ -115,12 +116,9 @@ quit
 accounting-scheme default
 quit
 
-local-user USER password cipher PASSWORD
-local-user USER privilege level 15
-local-user USER service-type telnet http
-local-user tjsc01 password irreversible-cipher PASSWORD-
-local-user tjsc01 privilege level 15
-local-user tjsc01service-type telnet http 
+local-user <USER> password irreversible-cipher <PASSWORD>
+local-user <USER> privilege level 15
+local-user <USER> service-type ssh http
 quit
 ```
 
@@ -129,7 +127,7 @@ quit
 enable
 config terminal
 
-Hostname NAME
+hostname <NAME>
 ```
 
 
@@ -138,9 +136,9 @@ Hostname NAME
 enable
 config terminal
 
-ip domain-name WWW.HOSTNAME.COM
-ip name-server 00.00.00.01
-ip name-server 00.00.00.02
+ip domain-name <DOMAIN>
+ip name-server <DNS_SERVER_1>
+ip name-server <DNS_SERVER_2>
 ```
 
 
@@ -164,31 +162,33 @@ exit
 enable
 config terminal
 
-snmp-server community NAME_SUBNET
-snmp-server location NUMBER
-snmp-server contact EMAIL
-snmp-server chassis-id NUMBER
+snmp-server community <COMMUNITY> RO
+snmp-server location <LOCATION>
+snmp-server contact <EMAIL>
+snmp-server chassis-id <ID>
 ```
 
 
-## SNTP
+## NTP
 ```
 enable
 config terminal
 
-ntp server 10.00.1.2
+ntp server <NTP_SERVER_IP>
 clock timezone GMT -3
 ```
 
 
-## DNS
+## DNS (Huawei VRP)
 ```
-dns server 00.00.00.81
-dns server 00.00.00.82
-dns domain mydomain.br
+system-view
+dns resolve
+dns server <DNS_SERVER_1>
+dns server <DNS_SERVER_2>
+dns domain <DOMAIN>
 ```
 
-## Mode trunk  GIGA
+## Trunk Mode (Gigabit ports)
 ```
 enable
 config terminal
@@ -196,7 +196,7 @@ config terminal
 int range gigabitEthernet 0/1-2
 switchport mode trunk
 no shut
-Exit
+exit
 ```
 
 
@@ -205,12 +205,12 @@ Exit
 enable
 config terminal
 
-vlan 300
-Name_________________
+vlan <VLAN_ID>
+name <VLAN_NAME>
 exit
 int range fastEthernet 0/1 - 24
 switchport mode access
-switchport access vlan 300
+switchport access vlan <VLAN_ID>
 switchport port-security maximum 30
 switchport port-security
 spanning-tree portfast
@@ -219,7 +219,7 @@ exit
 ```
 
 
-## Create VLAN
+## Configure Management IP (VLAN 1)
 
 - Será preciso saber:
     - O switch
@@ -227,18 +227,18 @@ exit
     - O backbone (Layer 3)
     - Qual a posição dele na cascata
 
-- Acesse o backbonee crie lá a VLAN (serve para q ele permita o tráfego).
-- Acesse os outros switch da cascata acima dele e também crie a vla
+- Acesse o backbone e crie lá a VLAN (serve para que ele permita o tráfego).
+- Acesse os outros switches da cascata acima dele e também crie a VLAN.
 
 ```
 enable
 config terminal
 
 int vlan 1
-ip address 00.00.1.48 255.255.255.128
+ip address <IP> 255.255.255.128
 no shut
 exit
-ip default-gateway 00.00.00.1
+ip default-gateway <GATEWAY_IP>
 exit
 ```
 
@@ -248,7 +248,7 @@ exit
 enable
 config terminal
 
-no vlan 300
+no vlan <VLAN_ID>
 ```
 
 ou
@@ -257,8 +257,8 @@ ou
 enable
 config terminal
 
-vlan 000
-shut
+vlan <VLAN_ID>
+shutdown
 ```
 
 <img src="images/vlan.png">
@@ -266,16 +266,16 @@ shut
 
 ## VLAN trunking Port
 Config type :
-- Acess
+- Access
 - Trunk
 
-Numa porta acesso trafegam somente pacotes referentes a VLAN da porta.Então, a ligação entre 2 switches será da seguinte forma:
+Numa porta acesso trafegam somente pacotes referentes a VLAN da porta. Então, a ligação entre 2 switches será da seguinte forma:
 
 <img src="images/com-normal.png">
 
 <br/>
 
-Truk port trafegam pacotes de todas as VLANs dos switches.
+Numa trunk port trafegam pacotes de todas as VLANs dos switches.
 <br/>
 A ligação entre 2 switches em modo trunk:
 
@@ -283,13 +283,13 @@ A ligação entre 2 switches em modo trunk:
 
 
 ## Check Configuration
-- Testar via SSH pelo ip 00.00.xx.xx e ver se a senha está funcionando. caso esteja
+- Testar via SSH pelo IP do switch e ver se a senha está funcionando. Caso esteja, salvar:
 ```
 wr
 ```
 
 
-## Check Neighbors Switchs
+## Check Neighbor Switches
 ```
 show cdp neighbors
 ```
@@ -310,13 +310,13 @@ show mac address-table | i Fa
 - Então acessar o backbone do local.
 - No comando será necessário informar o MAC do IP que queremos saber:
 ```
-show arp | i ___________________
+show arp | i <MAC_ADDRESS>
 ```
 
 
-### Set Multiples MAC by Port
+### Set Multiple MACs per Port
 ```
-interface FastEthernet0/__
+interface FastEthernet0/<PORT>
 switchport port-security maximum 5
 ```
 
@@ -326,11 +326,11 @@ switchport port-security maximum 5
 ---
 
 # Activate interface (open port)
-- Se STATUS=DISABLE esta **bloqueado**
-- Se STATUS=NOTCONNECT esta **desbloqueada e sem nada conectado**
+- Se STATUS=disabled está **bloqueada**
+- Se STATUS=notconnect está **desbloqueada e sem nada conectado**
 
 ```
-show ip interface br
+show interfaces status
 ```
 <img src="images/show-interfaces.png">
 
@@ -341,7 +341,7 @@ show ip interface br
 enable
 config terminal
 
-interface range fastethernet0 -x
+interface range fastethernet 0/1 - <X>
 no shutdown
 ```
 <img src="images/interface-range.png">
