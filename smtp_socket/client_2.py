@@ -1,18 +1,21 @@
-import socket
+"""Client 2 (Bob): picks up the message from his mail server (server 2)."""
 import json
+import socket
+
+from common import HOST, SERVER_2_CLIENT_PORT, recv_all
 
 
-host_2 = '127.0.0.1'
-port = 8003
+def main():
+    print('\t\t(@) Client 2')
+    print('(WAIT) Waiting for message from client 1 ...')
 
-client_sock2 = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-client_sock2.connect((host_2, port)) # connects to the dedicated server 2 created "client" port
-print('\t\t(@) Client 2')
+    with socket.create_connection((HOST, SERVER_2_CLIENT_PORT)) as sock:
+        server_message = recv_all(sock)
 
-print('(WAIT) Waiting for message from client 1 ...')
-server_message2 = client_sock2.recv(1000)
-client_sock2.send(server_message2)
-d2 = json.loads(server_message2)
+    d = json.loads(server_message)
+    print('(OK) Message received')
+    print('Message content: ', d)
 
-print('(OK) Message received')
-print('Message content: ',d2)
+
+if __name__ == '__main__':
+    main()

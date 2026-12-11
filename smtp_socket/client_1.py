@@ -1,28 +1,29 @@
-import socket
-import json
+"""Client 1 (Alice): sends a message to her mail server (server 1)."""
 import datetime
+import json
+import socket
+
+from common import HOST, SERVER_1_PORT, recv_all
 
 
-serverhost1 = '127.0.0.1'
-serverport1 = 8000
+def main():
+    print('\t\t\t(@) Client 1')
+    msg = input('(#) Type a message: ')
 
-# create object to connect server 1
-ClientSock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-ClientSock.connect(serverhost1, serverport1) 
+    data = {
+        "verb": "sendto",
+        "timestamp": str(datetime.datetime.now()),
+        "payload": msg,
+    }
 
-print('\t\t\t(@) Cliente 1')
-msg = input('(#) Type a menssage: ')
+    with socket.create_connection((HOST, SERVER_1_PORT)) as sock:
+        sock.sendall(json.dumps(data).encode('utf-8'))
+        sock.shutdown(socket.SHUT_WR)  # tells server 1 the message is complete
+        server_message = recv_all(sock)
 
-data = {
-    "verb": "sendto",
-    "timestamp": str(datetime.datetime.now()),
-    "payload": msg
-}
-j = json.dumps(data)
+    print('(OK) Message sent!')
+    print('\tMessage content --> ' + server_message.decode('utf-8'))
 
-ClientSock.send(j.encode("utf-8"))
-ServerMessage = ClientSock.recv(1000)
-print('(OK) Message sent!')
-print('\tMessage content --> '+ServerMessage.decode('utf-8'))
 
-ClientSock.close()
+if __name__ == '__main__':
+    main()

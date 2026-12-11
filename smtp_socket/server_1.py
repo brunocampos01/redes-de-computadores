@@ -1,33 +1,30 @@
+"""Server 1 (Alice's mail server): receives from client 1 and relays to server 2."""
 import socket
 
+from common import HOST, SERVER_1_PORT, SERVER_2_PORT, create_server, recv_all
 
-host_1 = '127.0.0.1'
-host_2 = '127.0.0.1'
-port_1 = 8000
-port_2 = 8001
 
-# Server 1 must serve client 1
-ServerSock1 = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-ServerSock1.bind(('', serverport1)) # connect server 1 to port 1
-ServerSock1.listen(1)
-print('(*) Server 1 started on ('+str(host_1)+':'+str(port_1)+')')
+def main():
+    # Server 1 must serve client 1
+    server_sock = create_server(HOST, SERVER_1_PORT)
+    print('(*) Server 1 started on (' + HOST + ':' + str(SERVER_1_PORT) + ')', flush=True)
 
-ServerSock2 = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-ServerSock2.connect((host_2, port_2))
+    while True:
+        conn, addr = server_sock.accept()
+        with conn:
+            print('(@) Client connected ' + str(addr))
+            client_message = recv_all(conn)
+            if not client_message:
+                continue
+            print('(#) Message received from client --> ' + client_message.decode('utf-8'))
+            conn.sendall(client_message)  # acknowledges by echoing the message
 
-while True:
-    (NewClientSock1, addr1) = ServerSock1.accept()
-    print('(@) Client connected ' + str(addr1))
-    ClientMessage = NewClientSock1.recv(1000)
-    
-    if ClientMessage:
-        print('(#) Message received from customer --> '+ClientMessage.decode("utf-8"))
-        NewClientSock1.send(ClientMessage)
-    
-    # server 1 connects with server 2
-    # server 1 now behaves like a "client" to connect to
-    print('\n(**) Sending msg to server 2...')
-    print('(OK) Message sent!')
-    ServerSock2.send(ClientMessage)
-    
-    NewClientSock1.close()
+        # Server 1 now behaves like a "client" and connects to server 2
+        print('\n(**) Sending msg to server 2...')
+        with socket.create_connection((HOST, SERVER_2_PORT)) as relay:
+            relay.sendall(client_message)
+        print('(OK) Message sent!')
+
+
+if __name__ == '__main__':
+    main()
